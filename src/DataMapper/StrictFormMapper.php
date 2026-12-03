@@ -7,6 +7,7 @@ namespace Strictify\FormMapper\DataMapper;
 use Closure;
 use ArrayObject;
 use Strictify\FormMapper\Types;
+use Symfony\Component\Form\FormError;
 use Strictify\FormMapper\Service\Comparator;
 use Symfony\Component\Form\DataMapperInterface;
 use Strictify\FormMapper\Accessor\MapperInterface;
@@ -74,8 +75,17 @@ class StrictFormMapper implements DataMapperInterface
                 $accessor = $this->getAccessor($options, $name);
                 try {
                     $accessor->update($options, $viewData, $form);
+                } catch (TransformationFailedException $e) {
+                    // report on this field and keep mapping the others, so every invalid field gets its own error
+                    $form->addError(new FormError(
+                        $e->getInvalidMessage() ?? $e->getMessage(),
+                        $e->getInvalidMessage(),
+                        $e->getInvalidMessageParameters(),
+                        null,
+                        $e,
+                    ));
                 } catch (\InvalidArgumentException $e) {
-                    throw new TransformationFailedException(invalidMessage: $e->getMessage());
+                    $form->addError(new FormError($e->getMessage(), null, [], null, $e));
                 }
             } else {
                 $unmappedForms[] = $form;
