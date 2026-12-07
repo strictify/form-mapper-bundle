@@ -36,7 +36,7 @@ class CollectionMapper extends AbstractMapper
         $removerReflection = new ReflectionFunction($remover);
 
         foreach ($toAdd as $item) {
-            $this->submit($data, $item, $adderReflection);
+            $this->submit($data, $item, $adderReflection, $form);
         }
 
         $removeEntry = $options['entry_options']['remove_entry'] ?? null;
@@ -44,11 +44,15 @@ class CollectionMapper extends AbstractMapper
             if (is_callable($removeEntry)) {
                 $removeEntry($item);
             }
-            $this->submit($data, $item, $removerReflection);
+            $this->submit($data, $item, $removerReflection, $form);
         }
     }
 
-    private function submit(mixed $data, mixed $submittedData, ReflectionFunction $reflection): bool
+    /**
+     * The closure gets the entry, then the parent data, then the collection field's form (optional third parameter, e.g. to add an error
+     * for this entry without throwing, so the remaining entries are still mapped).
+     */
+    private function submit(mixed $data, mixed $submittedData, ReflectionFunction $reflection, FormInterface $form): bool
     {
         $params = $reflection->getParameters();
 
@@ -76,7 +80,7 @@ class CollectionMapper extends AbstractMapper
             return false;
         }
 
-        $this->doCall($reflection, $submittedData, $data);
+        $this->doCall($reflection, $submittedData, $data, $form);
 
         return true;
     }

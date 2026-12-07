@@ -48,7 +48,7 @@ class SingleValueMapper extends AbstractMapper
             return;
         }
 
-        // moment of truth
-        $this->doCall($reflection, $submittedData, $data);
+        // moment of truth; the field's form is the optional third parameter (e.g. to add an error without throwing)
+        $this->doCall($reflection, $submittedData, $data, $form);
     }
 }
